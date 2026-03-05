@@ -19,6 +19,10 @@ It scans your machine for Git repositories, visualizes topology, inspects file t
 
 ## Screenshot Gallery
 
+### Animated Tour
+
+![RepoStellar tour](./docs/demo/repostellar-tour.gif)
+
 ### Atlas View
 
 ![Atlas view](./docs/screenshots/atlas.png)
