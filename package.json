@@ -1,0 +1,25 @@
+{
+  "name": "repostellar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VAMFI RepoStellar - Local-first open-source Git atlas and explorer",
+  "license": "Apache-2.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm --workspace @vamfi/repostellar-server run dev",
+    "dev:web": "npm --workspace @vamfi/repostellar-web run dev",
+    "build": "npm --workspace @vamfi/repostellar-web run build",
+    "start": "npm --workspace @vamfi/repostellar-server run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
