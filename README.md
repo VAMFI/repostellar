@@ -46,7 +46,8 @@ It scans your machine for Git repositories, visualizes topology, inspects file t
 ## Quick Start
 
 ```bash
-cd /Users/amba/repostellar
+git clone https://github.com/VAMFI/repostellar.git
+cd repostellar
 npm install
 npm run dev
 ```
@@ -74,22 +75,51 @@ Local services:
 
 ## Demo GIF Commands
 
-These commands build a lightweight GIF from captured screenshots.
+Use the captured workflow frames in `docs/screenshots/workflow5`.
 
 ```bash
-cd /Users/amba/repostellar
+cd repostellar
 mkdir -p docs/demo
 
 ffmpeg -y -framerate 0.7 -pattern_type glob \
-  -i 'docs/screenshots/*.png' \
+  -i 'docs/screenshots/workflow5/*.png' \
   -vf "scale=1400:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" \
   docs/demo/repostellar-tour.gif
+```
+
+Python fallback (if `ffmpeg` is unavailable):
+
+```bash
+python3 -m pip install pillow
+python3 - <<'PY'
+from PIL import Image
+from pathlib import Path
+frames = [Image.open(p).convert('P', palette=Image.ADAPTIVE) for p in sorted(Path('docs/screenshots/workflow5').glob('*.png'))]
+frames[0].save('docs/demo/repostellar-tour.gif', save_all=True, append_images=frames[1:], duration=[1400,1600,1300,1300,1500], loop=0, optimize=True)
+PY
 ```
 
 Optional optimization:
 
 ```bash
 gifsicle -O3 docs/demo/repostellar-tour.gif -o docs/demo/repostellar-tour.gif
+```
+
+## Troubleshooting Install
+
+- Verify Node version: `node -v` (requires `>= 20`)
+- If you have an older version, use `nvm install 20 && nvm use 20`
+- If local dev fails with missing `@esbuild/darwin-arm64` on Apple Silicon:
+
+```bash
+npm install -D @esbuild/darwin-arm64
+```
+
+- Reinstall deps cleanly:
+
+```bash
+rm -rf node_modules package-lock.json
+npm install
 ```
 
 ## Privacy

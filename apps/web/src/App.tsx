@@ -7,6 +7,7 @@ import GraphView from './components/GraphView';
 import InsightsView from './components/InsightsView';
 import RepoDrawer from './components/RepoDrawer';
 import { cancelScan, createScanEventSource, getRepoCommits, getRepoFiles, getRepos, startScan } from './api';
+import { summarizeRepoHealth } from './lib/repoStatus';
 
 const defaultRoot = '/Users/amba';
 
@@ -36,7 +37,7 @@ export default function App() {
   const searchRef = useRef<HTMLInputElement>(null);
   const reducedMotion = useReducedMotion();
 
-  const totalDirty = useMemo(() => repos.filter((repo) => repo.dirty).length, [repos]);
+  const healthSummary = useMemo(() => summarizeRepoHealth(repos), [repos]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -209,7 +210,6 @@ export default function App() {
     setSelectedRepo(repo);
     setDrawerOpen(true);
     setFilePath('.');
-    setActiveTab('atlas');
   }
 
   async function handleRefreshCurrentList() {
@@ -224,7 +224,9 @@ export default function App() {
   const filteredRepos = useMemo(() => {
     const q = search.toLowerCase().trim();
     if (!q) return repos;
-    return repos.filter((repo) => `${repo.path} ${repo.summary.sentence}`.toLowerCase().includes(q));
+    return repos.filter((repo) =>
+      `${repo.path} ${repo.summary.sentence} ${repo.summary.tags.join(' ')} ${repo.defaultBranch}`.toLowerCase().includes(q)
+    );
   }, [repos, search]);
 
   return (
@@ -239,14 +241,17 @@ export default function App() {
           <div>
             <h1>VAMFI RepoStellar</h1>
             <p className="muted">
-              Local-first Git atlas for system-scale repository discovery, structure exploration, and commit intelligence.
+              Local-first Git atlas for system-scale discovery, branch health, and relationship-aware repository exploration.
             </p>
           </div>
           <div className="hero-stats">
             <div><span>Scan State</span><strong>{scanState}</strong></div>
             <div><span>Scanned Dirs</span><strong>{scannedDirs}</strong></div>
             <div><span>Repos Found</span><strong>{reposFound}</strong></div>
-            <div><span>Dirty Repos</span><strong>{totalDirty}</strong></div>
+            <div><span>Hot</span><strong>{healthSummary.hot}</strong></div>
+            <div><span>Live</span><strong>{healthSummary.live}</strong></div>
+            <div><span>Lonely</span><strong>{healthSummary.lonely}</strong></div>
+            <div><span>Dirty</span><strong>{healthSummary.dirty}</strong></div>
           </div>
         </motion.div>
       </header>

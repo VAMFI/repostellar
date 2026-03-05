@@ -23,7 +23,9 @@ export function buildGraph(repos: RepoRecord[], mode: 'path' | 'remote' | 'activ
       path: repo.path,
       branch: repo.defaultBranch,
       dirty: repo.dirty,
-      lastCommitAt: repo.lastCommitAt || null
+      lastCommitAt: repo.lastCommitAt || null,
+      hasRemote: repo.remotes.length > 0,
+      remoteHost: repo.remoteHosts[0] || null
     }
   }));
 
